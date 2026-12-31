@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABC下载</title>
+<link rel="stylesheet" href="popup.css">
+<script src="core.js" defer></script>
+<script src="popup.js" defer></script>
+</head>
+<body>
+<svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol viewBox="0 0 24 24" id="refresh"><path d="M20 10a8 8 0 1 0-.8 6M20 4v6h-6"/></symbol>
+  <symbol viewBox="0 0 24 24" id="tune"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></symbol>
+  <symbol viewBox="0 0 24 24" id="download"><path d="M12 3v12m-5-5 5 5 5-5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol viewBox="0 0 24 24" id="search"><circle cx="10.5" cy="10.5" r="6.7"/><path d="m16 16 5 5"/></symbol>
+  <symbol viewBox="0 0 24 24" id="copyGlyph"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+</defs></svg>
+<header>
+  <img src="icon48.png" width="34" height="34" alt="">
+  <div class="brand"><strong>ABC下载</strong><span id="site">ABC</span></div>
+  <button id="backToSource" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg>返回原网页</button>
+  <a class="installGuide" href="help.html" target="_blank" rel="noopener">安装说明</a>
+  <button id="bridge" title="查看连接说明"><i></i><span>检测中</span></button>
+  <button class="icon" id="rescan" title="重新扫描" aria-label="重新扫描"><svg><use href="#refresh"/></svg></button>
+  <button class="icon" id="settings" title="扩展设置" aria-label="扩展设置" aria-pressed="false"><svg><use href="#tune"/></svg></button>
+</header>
+<main id="browser">
+  <div class="source">
+    <h1 id="sourceTitle" dir="auto">网页解析</h1>
+    <p>点视频名称或「下载」即可下载。勾选多条可以批量发送。</p>
+  </div>
+  <nav>
+    <button id="media" aria-pressed="true">媒体 <b>0</b></button>
+    <button id="links" aria-pressed="false">全部链接 <b>0</b></button>
+  </nav>
+  <div id="pauses" hidden></div>
+  <div class="strip" id="tools">
+    <label class="search"><svg><use href="#search"/></svg><input id="query" type="search" aria-label="搜索文件名或网址" placeholder="搜索文件名或网址" autocomplete="off"></label>
+    <select id="filter" aria-label="类型筛选"></select>
+  </div>
+  <div class="selectBar" id="selectBar"><label><input type="checkbox" id="all">全选</label><span id="summary" role="status">正在解析…</span></div>
+  <section id="list" aria-label="网页资源"></section>
+  <div id="empty" hidden>
+    <svg class="wave" aria-hidden="true" viewBox="0 0 104 74">
+      <circle cx="51" cy="33" r="30" fill="var(--wash)" stroke="none"/>
+      <path d="M37 19h28a6 6 0 0 1 6 6v16M31 41V25a6 6 0 0 1 6-6M47 26l11 7-11 7z" stroke-width="2"/>
+      <path d="M6 51Q25 40 48 51T98 51M16 60q13-10 32 0t38 0" stroke-width="2.5"/>
+    </svg>
+    <strong id="emptyTitle"></strong>
+    <p id="emptyBody"></p>
+    <button id="switchLinks">查看全部链接</button>
+  </div>
+  <footer>
+    <button id="pageMedia" title="尝试从网页提取其他视频" disabled>解析网页</button>
+    <button id="copy" disabled><svg><use href="#copyGlyph"/></svg>复制</button>
+    <button class="primary" id="send" disabled><svg><use href="#download"/></svg><span>发送到ABC下载</span></button>
+  </footer>
+</main>
+<section id="preferences" hidden>
+  <div class="title"><strong>扩展设置</strong><button id="done">完成</button></div>
+  <div class="fields">
+    <div class="note" id="connection"></div>
+    <label class="row">一键下载单个媒体<input id="quick" class="switch" type="checkbox"></label>
+    <p>点工具栏图标先看解析结果，再点想要的视频直接下载。关闭后每次都先确认。</p>
+    <label class="row">媒体上显示下载按钮<input id="overlay" class="switch" type="checkbox"></label>
+    <hr>
+    <div class="row"><label for="mode">点击链接时接管</label><select id="mode"><option value="off">关闭</option><option value="media">仅媒体</option><option value="all">所有下载链接</option></select></div>
+    <p>只接管可识别的文件链接。按住 Delete 或 ⌥ 再点可临时跳过。</p>
+    <label class="row">接管浏览器下载任务<input id="downloads" class="switch" type="checkbox"></label>
+    <p>需本机桥接和下载权限。接管后原任务暂停，可在此扩展或浏览器下载列表中继续或取消。</p>
+    <hr>
+    <h3>排除规则</h3>
+    <label>网站域名<input id="domains" placeholder="*.example.com, cdn.example.org" maxlength="2048"></label>
+    <label>文件扩展名<input id="extensions" placeholder="pdf, zip, png" maxlength="1024"></label>
+    <label>网址通配符，每行一条<textarea id="patterns" rows="2" maxlength="4000" placeholder="*://example.org/private/*"></textarea></label>
+    <p>自动保存到本机。匹配来源页或目标网址时跳过。新片场作品页未检测到视频时，点扩展图标会将作品地址发给本机ABC下载解析。不会发送 Cookie。</p>
+  </div>
+</section>
+<div id="notice" role="status" hidden></div>
+<template id="row">
+  <div class="entry">
+    <input type="checkbox">
+    <button class="details"><strong dir="auto"></strong><span class="metadata"><b></b><small></small></span></button>
+    <button class="icon copyOne" title="复制此链接" aria-label="复制此链接"><svg><use href="#copyGlyph"/></svg></button>
+    <button class="sendOne" title="单独发送" aria-label="单独发送"><svg><use href="#download"/></svg><span>下载</span></button>
+  </div>
+</template>
+</body>
+</html>

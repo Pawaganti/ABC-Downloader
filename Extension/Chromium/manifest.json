@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "ABC下载",
+  "version": "1.3.0",
+  "description": "点击扩展图标查看网页媒体，点选视频或音频直接下载。也支持选择网页链接和批量发送。",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuyfpU5VUf4yFyu3/5ad4i5uB5vR0/5sBRgU7sa+AW6xZy1Pubkb6q3hn5ubJ7EzaaJsJFZgoBPDB1NNjdHhldqoIvdQFTcXBzj7UBnA/TmhgN2PBST/s7m5fDfpAdobL0fvaiFWnC52M+gdGDbe0pxQWH+KtSzD2KXrraneppuFFna9u6cLQvu/IVBvSypufyaDFOQbngfP+rrMirY0PwpiTBQIdQcZhJZmyPoyfc3rCXRGtNbzkmimcSxRo53cYZmIkPRl64RFDLhU9ezJ5ZE19Z/D1zLHCUHhSd6sXTZU35kavaWq7powlDywL3G4woYadtju53owCswxaI8HYSwIDAQAB",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "storage",
+    "webRequest",
+    "nativeMessaging",
+    "contextMenus",
+    "activeTab"
+  ],
+  "optional_permissions": [
+    "downloads"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "action": {
+    "default_title": "ABC下载 · 解析网页媒体",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "core.js",
+        "content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+body.guide{
+  --pad:clamp(20px,5vw,44px);
+  width:min(100% - 40px,780px);height:auto;margin:clamp(20px,5vh,44px) auto;
+  border-radius:18px;border:1px solid var(--line);box-shadow:0 10px 36px #102d450a;
+}
+.guide header{padding:0 var(--pad);gap:12px;font-size:16px;border-bottom:1px solid var(--line)}
+.guide a{margin-left:auto;color:var(--green);font-size:13px;font-weight:550;text-decoration:none}
+.guide a:hover{text-decoration:underline}
+.guide main{display:block;padding:28px var(--pad) 36px}
+.guide h1,.guide h2{margin:0;font-weight:650}
+.guide h1{font-size:clamp(21px,3vw,26px)}
+.guide h2{font-size:16px;line-height:1.7}
+.guide p{font-size:14px;line-height:1.75;margin:5px 0 0}
+.guide b{color:var(--fg);font-weight:600}
+.guide fieldset{display:flex;gap:4px;min-width:0;border:none;background:var(--panel);padding:4px;border-radius:11px;margin:22px 0 0}
+.guide legend,.guide input{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+.guide fieldset label{flex:auto;text-align:center;padding:9px;border-radius:8px;color:var(--muted);font-size:14px;font-weight:550;cursor:pointer}
+.guide input:checked + label{background:var(--bg);color:var(--green);box-shadow:0 1px 4px #102d4514}
+.guide input:focus-visible + label{outline:2px solid var(--green)}
+.guide:has(#chromium:checked) .firefox,.guide:has(#firefox:checked) .chromium{display:none}
+.guide ol{padding:0;margin:8px 0;list-style:none;counter-reset:step}
+.guide li{position:relative;padding:19px 0 19px 44px;counter-increment:step;border-bottom:1px solid var(--line)}
+.guide li:last-child{border:0}
+.guide li::before{content:counter(step);position:absolute;left:0;top:19px;background:var(--wash);color:var(--green);width:28px;line-height:28px;font-size:14px;text-align:center;border-radius:50%;font-weight:650}
+.guide code{display:block;width:fit-content;margin:10px 0 0;padding:8px 12px;border-radius:7px;background:var(--panel);color:var(--fg);font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+.guide #update{background:var(--wash);border-radius:12px;padding:18px 20px}
+.guide #update p{color:var(--ink)}
+@media(max-width:540px){
+  body.guide{width:100%;margin:0;border:0;border-radius:0}
+  .guide li{padding-left:38px}
+  .guide fieldset label{font-size:13px}
+}
+
+.guide #access{margin:4px 0 23px}

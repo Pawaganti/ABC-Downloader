@@ -1,0 +1,54 @@
+# PyInstaller 打包配置：  .venv\Scripts\python.exe -m PyInstaller build.spec --noconfirm
+from PyInstaller.utils.hooks import collect_data_files, collect_submodules
+
+hiddenimports = collect_submodules('yt_dlp_ejs') + ['curl_cffi']
+# app/fonts：界面英文字体 VDSans / VDSerif（Hanken Grotesk、Source Serif 4 子集，OFL 授权）；界面图标用 QtSvg 渲染
+datas = [('app/abc.png', 'app'), ('app/fonts', 'app/fonts')] + collect_data_files('yt_dlp_ejs')
+# 记下自带的 yt-dlp 版本：在线更新过的内核只有比它新时才用（app/core_update.py）
+import os  # noqa: E402
+import yt_dlp.version as _ytv  # noqa: E402
+os.makedirs('build', exist_ok=True)
+with open('build/ytdlp_version.txt', 'w', encoding='utf-8') as _f:
+    _f.write(_ytv.__version__)
+datas.append(('build/ytdlp_version.txt', '.'))
+# 记下自带的依赖库版本：在线更新内核前核对新内核的要求，对不上就不装（app/core_update.py 的 dep_conflicts）
+import json  # noqa: E402
+from importlib import metadata as _md  # noqa: E402
+_deps = {}
+for _name in ('curl-cffi', 'websockets', 'requests', 'urllib3', 'certifi', 'brotli', 'mutagen', 'pycryptodomex'):
+    try:
+        _deps[_name] = _md.version(_name)
+    except _md.PackageNotFoundError:
+        pass
+with open('build/bundled_deps.json', 'w', encoding='utf-8') as _f:
+    json.dump(_deps, _f)
+datas.append(('build/bundled_deps.json', '.'))
+
+excludes = ['tkinter', 'PIL', 'Security', 'objc', 'cryptography', 'unittest', 'pydoc', 'PySide6.QtNetwork', 'PySide6.QtQml', 'PySide6.QtQuick',
+            'PySide6.QtSql', 'PySide6.QtTest', 'PySide6.QtXml', 'PySide6.QtOpenGL', 'PySide6.QtPdf',
+            'PySide6.QtDBus', 'PySide6.QtConcurrent', 'PySide6.QtPrintSupport']
+
+# 网盘解析下载引擎（Go 编写，源码在 pan/；打包.bat 会先编译它）放进 _internal，由 app/pan.py 启动
+binaries = []
+# 识别二维码的 zxing-cpp（app/qr_import.py 里用到才导入）：它的 VC 运行库放在包外的 zxing_cpp.libs，要单独带上
+from PyInstaller.utils.hooks import collect_delvewheel_libs_directory  # noqa: E402
+hiddenimports.append('zxingcpp')
+datas, binaries = collect_delvewheel_libs_directory('zxingcpp', libdir_name='zxing_cpp.libs', datas=datas, binaries=binaries)
+
+a = Analysis(['abc.py'], pathex=['.'], hiddenimports=hiddenimports, datas=datas, binaries=binaries, excludes=excludes)
+# api-ms-win-*.dll、ucrtbase.dll 是 Windows 10 起系统自带的运行库，自己带的那份系统根本不用。它们和系统文件同名，安装时
+# 偏偏写不进去（两例反馈都是「MoveFile 失败，错误代码 5」，多半是杀毒软件拦的），所以不带了
+a.binaries = [b for b in a.binaries if not os.path.basename(b[0]).lower().startswith(('api-ms-win-', 'ucrtbase'))]
+pyz = PYZ(a.pure)
+exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name='ABCParser',
+          console=False, upx=False, target_arch='arm64')
+coll = COLLECT(exe, a.binaries, a.datas, name='ABCParser', upx=False)
+app = BUNDLE(coll, name='ABCParser.app', icon=os.environ['ABC_ICON'],
+             bundle_identifier='net.tidefetch.mac.parser',
+             info_plist={'CFBundleName':'ABCParser', 'CFBundleDisplayName':'ABC下载后台服务',
+                         'CFBundleShortVersionString':'1.5.2','CFBundleVersion':'12', 'LSUIElement': True,
+                         'CFBundleLocalizations':['zh-Hans'],'CFBundleDevelopmentRegion':'zh_CN',
+                         'NSDownloadsFolderUsageDescription':'保存你选择的视频和文件。',
+                         'NSDocumentsFolderUsageDescription':'用于保存文件到你选择的文稿文件夹。',
+                         'NSDesktopFolderUsageDescription':'用于保存文件到你选择的桌面。',
+                         'LSMinimumSystemVersion':'14.0', 'NSHighResolutionCapable':True})
